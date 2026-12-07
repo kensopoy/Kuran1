@@ -1,0 +1,60 @@
+name: Android Debug Build
+
+on:
+  push:
+    branches: [ "main", "master" ]
+  pull_request:
+    branches: [ "main", "master" ]
+  workflow_dispatch:
+
+jobs:
+  build-debug:
+    name: Build Debug APK
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Setup Gradle & Cache
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+
+      - name: Ensure Gradle Wrapper JAR exists
+        run: |
+          if [ ! -f gradle/wrapper/gradle-wrapper.jar ]; then
+            gradle wrapper --gradle-version 8.9
+          fi
+          chmod +x gradlew
+
+      - name: Ensure Amiri Quran Font exists
+        run: |
+          if [ ! -f app/src/main/res/font/amiri_quran.ttf ]; then
+            mkdir -p app/src/main/res/font /tmp/amiri_dl
+            ZIP_URL=$(curl -fsSL https://api.github.com/repos/aliftype/amiri/releases/latest | python3 -c "import sys, json; assets=json.load(sys.stdin).get('assets', []); print(next(a['browser_download_url'] for a in assets if a['name'].endswith('.zip')))")
+            curl -fsSL "$ZIP_URL" -o /tmp/amiri_dl/amiri.zip
+            unzip -q /tmp/amiri_dl/amiri.zip -d /tmp/amiri_dl/out
+            FONT_PATH=$(find /tmp/amiri_dl/out -iname "*AmiriQuran*.ttf" ! -iname "*Colored*" | head -n 1)
+            cp "$FONT_PATH" app/src/main/res/font/amiri_quran.ttf
+            rm -rf /tmp/amiri_dl
+          fi
+
+      - name: Build Debug APK
+        run: ./gradlew assembleDebug --stacktrace
+
+      - name: Rename Debug APK
+        run: cp app/build/outputs/apk/debug/app-debug.apk app/build/outputs/apk/debug/HaydiNamaza-debug.apk
+
+      - name: Upload Debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: HaydiNamaza-debug
+          path: app/build/outputs/apk/debug/HaydiNamaza-debug.apk
+          if-no-files-found: error

@@ -1,0 +1,23 @@
+# Built application files
+*.apk
+*.ap_
+*.aab
+*.dex
+*.class
+bin/
+gen/
+out/
+release/
+.gradle/
+build/
+*/build/
+local.properties
+*.iml
+.idea/
+misc.xml
+deploymentTargetSelector.xml
+render.experimental.xml
+*.jks
+*.keystore
+.DS_Store
+Thumbs.db

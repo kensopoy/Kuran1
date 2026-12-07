@@ -1,0 +1,10 @@
+-keepattributes *Annotation*, InnerClasses
+-dontnote kotlinx.serialization.AnnotationsKt
+-keepclassmembers class kotlinx.serialization.json.** { *** Companion; }
+-keepclasseswithmembers class kotlinx.serialization.json.** { kotlinx.serialization.KSerializer serializer(...); }
+-keep,includedescriptorclasses class com.haydinamaza.app.data.api.**$$serializer { *; }
+-keepclassmembers class com.haydinamaza.app.data.api.** { *** Companion; }
+-keepclasseswithmembers class com.haydinamaza.app.data.api.** { kotlinx.serialization.KSerializer serializer(...); }
+-dontwarn retrofit2.**
+-keep class retrofit2.** { *; }
+-keep class androidx.media3.** { *; }
