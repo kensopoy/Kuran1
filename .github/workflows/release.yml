@@ -69,11 +69,11 @@ jobs:
         run: rm -f app/release-keystore.jks
 
       - name: Rename Release APK
-        run: cp app/build/outputs/apk/release/app-release.apk app/build/outputs/apk/release/HaydiNamaza-release.apk
+        run: cp app/build/outputs/apk/release/app-release.apk app/build/outputs/apk/release/KisaKisaKuran-release.apk
 
       - name: Upload Signed Release APK
         uses: actions/upload-artifact@v4
         with:
-          name: HaydiNamaza-release
-          path: app/build/outputs/apk/release/HaydiNamaza-release.apk
+          name: KisaKisaKuran-release
+          path: app/build/outputs/apk/release/KisaKisaKuran-release.apk
           if-no-files-found: error

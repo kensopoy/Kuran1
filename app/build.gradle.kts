@@ -8,11 +8,11 @@ plugins {
 }
 
 android {
-    namespace = "com.haydinamaza.app"
+    namespace = "com.kisakisakuran.app"
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "com.haydinamaza.app"
+        applicationId = "com.kisakisakuran.app"
         minSdk = 26
         targetSdk = 35
         versionCode = 1
