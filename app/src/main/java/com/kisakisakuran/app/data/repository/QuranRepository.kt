@@ -25,8 +25,6 @@ class QuranRepository @Inject constructor(
     private val dao: QuranDao,
     private val json: Json
 ) {
-    private var cachedTurkishTranslationId: Int? = null
-
     suspend fun getSurahs(forceRefresh: Boolean = false): Result<List<SurahInfo>> =
         withContext(Dispatchers.IO) {
             runCatching {
@@ -74,25 +72,10 @@ class QuranRepository @Inject constructor(
         )
     }
 
-    private suspend fun resolveTurkishTranslationId(): Int? {
-        cachedTurkishTranslationId?.let { return it }
-        return runCatching {
-            val res = api.getTranslations(language = "tr")
-            val tr = res.translations.firstOrNull {
-                it.languageName.equals("turkish", ignoreCase = true)
-            } ?: res.translations.firstOrNull()
-            tr?.id?.also { cachedTurkishTranslationId = it }
-        }.getOrNull()
-    }
-
     private suspend fun getOrFetchVerses(surahNumber: Int): List<VerseDto> {
         dao.getSurahText(surahNumber)?.let { cached ->
-            val decoded = json.decodeFromString<List<VerseDto>>(cached.versesJson)
-            if (decoded.firstOrNull()?.translations?.isNotEmpty() == true) {
-                return decoded
-            }
+            return json.decodeFromString<List<VerseDto>>(cached.versesJson)
         }
-        val translationId = resolveTurkishTranslationId()
         val allVerses = mutableListOf<VerseDto>()
         var page = 1
         var totalPages = 1
@@ -101,7 +84,7 @@ class QuranRepository @Inject constructor(
                 chapterNumber = surahNumber,
                 words = true,
                 wordFields = "text_uthmani",
-                translations = translationId,
+                translations = null,
                 perPage = 50,
                 page = page
             )
@@ -160,14 +143,7 @@ class QuranRepository @Inject constructor(
             }
             val ayahStart = ts?.timestampFrom ?: qWords.firstOrNull { it.hasTiming }?.startMs ?: 0L
             val ayahEnd = ts?.timestampTo ?: qWords.lastOrNull { it.hasTiming }?.endMs ?: 0L
-            val rawTranslation = verse.translations.firstOrNull()?.text
-            val cleanTranslation = rawTranslation
-                ?.replace(Regex("<sup[^>]*>.*?</sup>"), "")
-                ?.replace(Regex("<[^>]*>"), "")
-                ?.trim()
-                ?.takeIf { it.isNotBlank() }
-
-            QAyah(verse.verseNumber, qWords, ayahStart, ayahEnd, cleanTranslation)
+            QAyah(verse.verseNumber, qWords, ayahStart, ayahEnd, null)
         }
     }
 

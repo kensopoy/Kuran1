@@ -5,8 +5,6 @@ import android.view.WindowManager
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
-import androidx.compose.foundation.gestures.awaitEachGesture
-import androidx.compose.foundation.gestures.calculateZoom
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -55,7 +53,6 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -122,11 +119,11 @@ fun ReaderScreen(
                     activePair = nextPair
                 }
             }
-            if (tick % 6 == 0) {
+            if (tick % 4 == 0) {
                 sliderPositionMs = pos
             }
             tick++
-            delay(16L)
+            delay(32L)
         }
     }
 
@@ -258,22 +255,6 @@ fun ReaderScreen(
                             modifier = Modifier
                                 .weight(1f)
                                 .fillMaxWidth()
-                                .pointerInput(uiState.settings.fontSizeSp) {
-                                    awaitEachGesture {
-                                        var currentSize = uiState.settings.fontSizeSp
-                                        do {
-                                            val event = awaitPointerEvent()
-                                            if (event.changes.size >= 2) {
-                                                val zoom = event.calculateZoom()
-                                                if (zoom != 1f) {
-                                                    currentSize = (currentSize * zoom).coerceIn(24f, 48f)
-                                                    viewModel.setFontSize(currentSize)
-                                                    event.changes.forEach { it.consume() }
-                                                }
-                                            }
-                                        } while (event.changes.any { it.pressed })
-                                    }
-                                }
                         ) {
                             LazyColumn(
                                 state = listState,
