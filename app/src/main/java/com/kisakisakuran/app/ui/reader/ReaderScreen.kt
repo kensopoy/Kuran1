@@ -2,7 +2,6 @@ package com.kisakisakuran.app.ui.reader
 
 import android.app.Activity
 import android.view.WindowManager
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
@@ -26,6 +25,8 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowLeft
+import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.rounded.MyLocation
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material3.Button
@@ -79,6 +80,7 @@ import kotlinx.coroutines.launch
 fun ReaderScreen(
     onBack: () -> Unit,
     onOpenAbout: () -> Unit,
+    onNavigateToSurah: (Int) -> Unit,
     viewModel: ReaderViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -100,14 +102,23 @@ fun ReaderScreen(
 
     var sliderPositionMs by remember { mutableLongStateOf(0L) }
     var activePair by remember { mutableStateOf<Pair<Int, Int>?>(null) }
+    var loopAyahEnabled by rememberSaveable { mutableStateOf(false) }
 
-    LaunchedEffect(uiState.playback.isPlaying, uiState.playback.currentAudioUrl, uiState.contentState) {
+    LaunchedEffect(uiState.playback.isPlaying, uiState.playback.currentAudioUrl, uiState.contentState, loopAyahEnabled) {
         var tick = 0
         while (true) {
             val pos = viewModel.currentPositionMs()
-            if (uiState.contentState is ReaderContentState.Success) {
+            val success = uiState.contentState as? ReaderContentState.Success
+            if (success != null) {
                 val nextPair = viewModel.findActiveWord(pos)
-                if (nextPair != activePair) {
+                if (loopAyahEnabled && uiState.playback.isPlaying && activePair != null) {
+                    val lockedAyah = success.content.ayahs.getOrNull(activePair!!.first)
+                    if (lockedAyah != null && lockedAyah.endMs > lockedAyah.startMs && pos >= lockedAyah.endMs) {
+                        viewModel.seekToMs(lockedAyah.startMs)
+                    } else if (nextPair != activePair) {
+                        activePair = nextPair
+                    }
+                } else if (nextPair != activePair) {
                     activePair = nextPair
                 }
             }
@@ -183,6 +194,24 @@ fun ReaderScreen(
                         modifier = Modifier.size(48.dp).semantics { contentDescription = "Sure listesine dön" }
                     ) {
                         Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = null, tint = Color.White)
+                    }
+                },
+                actions = {
+                    if (uiState.surahNumber > 1) {
+                        IconButton(
+                            onClick = { onNavigateToSurah(uiState.surahNumber - 1) },
+                            modifier = Modifier.size(48.dp).semantics { contentDescription = "Önceki sure" }
+                        ) {
+                            Icon(Icons.AutoMirrored.Rounded.KeyboardArrowLeft, contentDescription = null, tint = ReaderTextDim)
+                        }
+                    }
+                    if (uiState.surahNumber < 114) {
+                        IconButton(
+                            onClick = { onNavigateToSurah(uiState.surahNumber + 1) },
+                            modifier = Modifier.size(48.dp).semantics { contentDescription = "Sonraki sure" }
+                        ) {
+                            Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, contentDescription = null, tint = ReaderTextDim)
+                        }
                     }
                 }
             )
@@ -261,6 +290,7 @@ fun ReaderScreen(
                                         activeWord = activeWordIndex,
                                         fontSize = uiState.settings.fontSizeSp,
                                         wordHighlightEnabled = uiState.settings.wordHighlightEnabled,
+                                        showTranslation = uiState.settings.showTranslation,
                                         onWordClick = { word ->
                                             autoScrollPaused = false
                                             viewModel.seekToWord(word)
@@ -301,6 +331,8 @@ fun ReaderScreen(
                         PlayerPillBar(
                             playback = uiState.playback,
                             positionMs = sliderPositionMs,
+                            loopAyahEnabled = loopAyahEnabled,
+                            onToggleLoopAyah = { loopAyahEnabled = !loopAyahEnabled },
                             onTogglePlayPause = viewModel::togglePlayPause,
                             onPreviousAyah = { viewModel.previousAyah(activePair?.first ?: listState.firstVisibleItemIndex) },
                             onNextAyah = { viewModel.nextAyah(activePair?.first ?: listState.firstVisibleItemIndex) },
@@ -331,6 +363,7 @@ fun ReaderScreen(
             onDismiss = { showSettings = false },
             onFontSizeChange = viewModel::setFontSize,
             onWordHighlightChange = viewModel::setWordHighlightEnabled,
+            onShowTranslationChange = viewModel::setShowTranslation,
             onReciterSelect = viewModel::setReciter,
             onOpenAbout = onOpenAbout
         )

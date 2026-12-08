@@ -44,6 +44,7 @@ fun ReaderSettingsSheet(
     onDismiss: () -> Unit,
     onFontSizeChange: (Float) -> Unit,
     onWordHighlightChange: (Boolean) -> Unit,
+    onShowTranslationChange: (Boolean) -> Unit,
     onReciterSelect: (Int) -> Unit,
     onOpenAbout: () -> Unit
 ) {
@@ -58,13 +59,7 @@ fun ReaderSettingsSheet(
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 20.dp, vertical = 8.dp)
         ) {
-            Text(
-                text = "Okuyucu Ayarları",
-                fontSize = 18.sp,
-                fontWeight = FontWeight.Bold,
-                color = Color.White
-            )
-
+            Text("Okuyucu Ayarları", fontSize = 18.sp, fontWeight = FontWeight.Bold, color = Color.White)
             Spacer(Modifier.height(16.dp))
 
             Row(
@@ -79,13 +74,10 @@ fun ReaderSettingsSheet(
                 value = settings.fontSizeSp,
                 onValueChange = onFontSizeChange,
                 valueRange = 24f..48f,
-                colors = SliderDefaults.colors(
-                    thumbColor = ReaderAccentPink,
-                    activeTrackColor = ReaderAccentPurple
-                )
+                colors = SliderDefaults.colors(thumbColor = ReaderAccentPink, activeTrackColor = ReaderAccentPurple)
             )
 
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(6.dp))
 
             Row(
                 modifier = Modifier
@@ -95,14 +87,27 @@ fun ReaderSettingsSheet(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text("Kelime Bazlı Vurgu", color = ReaderTextDim, fontSize = 15.sp)
+                Text("Okuma Işığı (Kelime Takibi)", color = ReaderTextDim, fontSize = 15.sp)
                 Switch(
                     checked = settings.wordHighlightEnabled,
                     onCheckedChange = onWordHighlightChange,
-                    colors = SwitchDefaults.colors(
-                        checkedThumbColor = Color.White,
-                        checkedTrackColor = ReaderAccentPurple
-                    )
+                    colors = SwitchDefaults.colors(checkedThumbColor = Color.White, checkedTrackColor = ReaderAccentPurple)
+                )
+            }
+
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .defaultMinSize(minHeight = 48.dp)
+                    .clickable { onShowTranslationChange(!settings.showTranslation) },
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text("Türkçe Meal Göster", color = ReaderTextDim, fontSize = 15.sp)
+                Switch(
+                    checked = settings.showTranslation,
+                    onCheckedChange = onShowTranslationChange,
+                    colors = SwitchDefaults.colors(checkedThumbColor = Color.White, checkedTrackColor = ReaderAccentPurple)
                 )
             }
 
@@ -110,12 +115,7 @@ fun ReaderSettingsSheet(
             HorizontalDivider(color = Color.White.copy(alpha = 0.08f))
             Spacer(Modifier.height(12.dp))
 
-            Text(
-                text = "Kıraat / Okuyucu Seçimi",
-                color = ReaderTextDim,
-                fontSize = 15.sp,
-                fontWeight = FontWeight.SemiBold
-            )
+            Text("Kıraat / Okuyucu Seçimi", color = ReaderTextDim, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
             Spacer(Modifier.height(8.dp))
 
             DefaultReciters.list.forEach { reciter ->
@@ -131,10 +131,7 @@ fun ReaderSettingsSheet(
                     RadioButton(
                         selected = selected,
                         onClick = { onReciterSelect(reciter.id) },
-                        colors = RadioButtonDefaults.colors(
-                            selectedColor = ReaderAccentPurple,
-                            unselectedColor = ReaderTextMuted
-                        )
+                        colors = RadioButtonDefaults.colors(selectedColor = ReaderAccentPurple, unselectedColor = ReaderTextMuted)
                     )
                     Column(modifier = Modifier.padding(start = 8.dp)) {
                         Text(reciter.nameTurkish, color = Color.White, fontSize = 14.sp)
@@ -147,17 +144,11 @@ fun ReaderSettingsSheet(
             HorizontalDivider(color = Color.White.copy(alpha = 0.08f))
 
             TextButton(
-                onClick = {
-                    onDismiss()
-                    onOpenAbout()
-                },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .defaultMinSize(minHeight = 48.dp)
+                onClick = { onDismiss(); onOpenAbout() },
+                modifier = Modifier.fillMaxWidth().defaultMinSize(minHeight = 48.dp)
             ) {
                 Text("Hakkında ve Veri Atıfları", color = ReaderAccentPurple)
             }
-
             Spacer(Modifier.height(20.dp))
         }
     }

@@ -25,6 +25,19 @@ data class TranslatedNameDto(
 )
 
 @Serializable
+data class TranslationsListResponseDto(
+    val translations: List<TranslationResourceDto> = emptyList()
+)
+
+@Serializable
+data class TranslationResourceDto(
+    val id: Int,
+    val name: String = "",
+    @SerialName("author_name") val authorName: String = "",
+    @SerialName("language_name") val languageName: String = ""
+)
+
+@Serializable
 data class VersesResponseDto(
     val verses: List<VerseDto> = emptyList(),
     val pagination: PaginationDto? = null
@@ -44,7 +57,14 @@ data class VerseDto(
     val id: Int = 0,
     @SerialName("verse_number") val verseNumber: Int,
     @SerialName("verse_key") val verseKey: String = "",
-    val words: List<WordDto> = emptyList()
+    val words: List<WordDto> = emptyList(),
+    val translations: List<VerseTranslationDto> = emptyList()
+)
+
+@Serializable
+data class VerseTranslationDto(
+    @SerialName("resource_id") val resourceId: Int = 0,
+    val text: String = ""
 )
 
 @Serializable

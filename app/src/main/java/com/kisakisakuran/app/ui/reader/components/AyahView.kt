@@ -10,10 +10,13 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.absoluteOffset
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -45,6 +48,7 @@ import com.kisakisakuran.app.domain.model.QWord
 import com.kisakisakuran.app.ui.reader.theme.AmiriQuranFontFamily
 import com.kisakisakuran.app.ui.reader.theme.ReaderAyahNumberPurple
 import com.kisakisakuran.app.ui.reader.theme.ReaderTextDim
+import com.kisakisakuran.app.ui.reader.theme.ReaderTextMuted
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 
@@ -58,6 +62,7 @@ fun AyahView(
     activeWord: Int?,
     fontSize: Float,
     wordHighlightEnabled: Boolean,
+    showTranslation: Boolean,
     onWordClick: (QWord) -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -101,80 +106,92 @@ fun AyahView(
         )
     }
 
-    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
-        Box(
-            modifier = modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 8.dp)
-        ) {
-            if (animAlpha.value > 0.01f && animW.value > 0f && animH.value > 0f) {
-                Box(
-                    modifier = Modifier
-                        .offset { IntOffset(animX.value.roundToInt(), animY.value.roundToInt()) }
-                        .size(
-                            width = with(density) { animW.value.toDp() },
-                            height = with(density) { animH.value.toDp() }
-                        )
-                        .graphicsLayer { alpha = animAlpha.value }
-                        .background(spotlightBrush, RoundedCornerShape(14.dp))
-                        .border(
-                            width = 0.75.dp,
-                            color = Color.White.copy(alpha = 0.25f),
-                            shape = RoundedCornerShape(14.dp)
-                        )
-                )
-            }
-
-            FlowRow(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(2.dp, Alignment.Start),
-                verticalArrangement = Arrangement.spacedBy(4.dp)
-            ) {
-                ayah.words.forEachIndexed { index, word ->
-                    val isActive = wordHighlightEnabled && index == activeWord
-                    val textColor by animateColorAsState(
-                        targetValue = if (isActive) Color.White else ReaderTextDim,
-                        animationSpec = tween(120),
-                        label = "wordColor"
-                    )
-
-                    Text(
-                        text = word.text,
-                        fontFamily = AmiriQuranFontFamily,
-                        fontSize = fontSize.sp,
-                        lineHeight = (fontSize * 1.55f).sp,
-                        color = textColor,
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 8.dp)
+    ) {
+        CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+            Box(modifier = Modifier.fillMaxWidth()) {
+                if (animAlpha.value > 0.01f && animW.value > 0f && animH.value > 0f) {
+                    Box(
                         modifier = Modifier
-                            .onGloballyPositioned { coords ->
-                                wordBounds[index] = coords.boundsInParent()
-                            }
-                            .clickable(
-                                enabled = word.hasTiming,
-                                interactionSource = remember { MutableInteractionSource() },
-                                indication = null
-                            ) { onWordClick(word) }
-                            .padding(horizontal = 7.dp, vertical = 2.dp)
-                            .semantics {
-                                contentDescription = "${ayah.number}. ayet, kelime: ${word.text}"
-                            }
+                            .absoluteOffset { IntOffset(animX.value.roundToInt(), animY.value.roundToInt()) }
+                            .size(
+                                width = with(density) { animW.value.toDp() },
+                                height = with(density) { animH.value.toDp() }
+                            )
+                            .graphicsLayer { alpha = animAlpha.value }
+                            .background(spotlightBrush, RoundedCornerShape(14.dp))
+                            .border(
+                                width = 0.75.dp,
+                                color = Color.White.copy(alpha = 0.25f),
+                                shape = RoundedCornerShape(14.dp)
+                            )
                     )
                 }
 
-                Text(
-                    text = "﴿${ayah.number.toArabicDigits()}﴾",
-                    fontFamily = AmiriQuranFontFamily,
-                    fontSize = (fontSize * 0.78f).sp,
-                    lineHeight = (fontSize * 1.55f).sp,
-                    softWrap = false,
-                    maxLines = 1,
-                    color = ReaderAyahNumberPurple,
-                    modifier = Modifier
-                        .padding(horizontal = 6.dp, vertical = 2.dp)
-                        .semantics {
-                            contentDescription = "${ayah.number}. ayet sonu"
-                        }
-                )
+                FlowRow(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(2.dp, Alignment.Start),
+                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    ayah.words.forEachIndexed { index, word ->
+                        val isActive = wordHighlightEnabled && index == activeWord
+                        val textColor by animateColorAsState(
+                            targetValue = if (isActive) Color.White else ReaderTextDim,
+                            animationSpec = tween(120),
+                            label = "wordColor"
+                        )
+
+                        Text(
+                            text = word.text,
+                            fontFamily = AmiriQuranFontFamily,
+                            fontSize = fontSize.sp,
+                            lineHeight = (fontSize * 1.55f).sp,
+                            color = textColor,
+                            modifier = Modifier
+                                .onGloballyPositioned { coords ->
+                                    wordBounds[index] = coords.boundsInParent()
+                                }
+                                .clickable(
+                                    enabled = word.hasTiming,
+                                    interactionSource = remember { MutableInteractionSource() },
+                                    indication = null
+                                ) { onWordClick(word) }
+                                .padding(horizontal = 7.dp, vertical = 2.dp)
+                                .semantics {
+                                    contentDescription = "${ayah.number}. ayet, kelime: ${word.text}"
+                                }
+                        )
+                    }
+
+                    Text(
+                        text = "﴿${ayah.number.toArabicDigits()}﴾",
+                        fontFamily = AmiriQuranFontFamily,
+                        fontSize = (fontSize * 0.78f).sp,
+                        lineHeight = (fontSize * 1.55f).sp,
+                        softWrap = false,
+                        maxLines = 1,
+                        color = ReaderAyahNumberPurple,
+                        modifier = Modifier
+                            .padding(horizontal = 6.dp, vertical = 2.dp)
+                            .semantics {
+                                contentDescription = "${ayah.number}. ayet sonu"
+                            }
+                    )
+                }
             }
+        }
+
+        if (showTranslation && !ayah.translationText.isNullOrBlank()) {
+            Spacer(Modifier.height(6.dp))
+            Text(
+                text = "${ayah.number}. ${ayah.translationText}",
+                color = ReaderTextMuted,
+                fontSize = 14.sp,
+                lineHeight = 20.sp
+            )
         }
     }
 }

@@ -143,6 +143,7 @@ class ReaderViewModel @Inject constructor(
     fun setSpeed(speed: Float) = playerController.setSpeed(speed)
     fun setFontSize(fontSizeSp: Float) { viewModelScope.launch { preferences.setFontSize(fontSizeSp) } }
     fun setWordHighlightEnabled(enabled: Boolean) { viewModelScope.launch { preferences.setWordHighlightEnabled(enabled) } }
+    fun setShowTranslation(enabled: Boolean) { viewModelScope.launch { preferences.setShowTranslation(enabled) } }
     fun setReciter(reciterId: Int) { viewModelScope.launch { preferences.setReciterId(reciterId); loadSurah(reciterId) } }
     fun onAyahVisible(ayahNumber: Int) { lastVisibleAyah.value = ayahNumber }
     fun clearPlaybackError() = playerController.clearError()

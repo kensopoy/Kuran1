@@ -23,9 +23,7 @@ fun NavGraphBuilder.readerNavGraph(navController: NavController) {
             onSurahSelected = { surahNumber, ayahNumber ->
                 navController.navigate(ReaderRoutes.readerRoute(surahNumber, ayahNumber))
             },
-            onOpenAbout = {
-                navController.navigate(ReaderRoutes.ABOUT)
-            }
+            onOpenAbout = { navController.navigate(ReaderRoutes.ABOUT) }
         )
     }
 
@@ -33,21 +31,21 @@ fun NavGraphBuilder.readerNavGraph(navController: NavController) {
         route = ReaderRoutes.READER_PATTERN,
         arguments = listOf(
             navArgument("surahNumber") { type = NavType.IntType },
-            navArgument("ayahNumber") {
-                type = NavType.IntType
-                defaultValue = 1
-            }
+            navArgument("ayahNumber") { type = NavType.IntType; defaultValue = 1 }
         )
     ) {
         ReaderScreen(
             onBack = { navController.popBackStack() },
-            onOpenAbout = { navController.navigate(ReaderRoutes.ABOUT) }
+            onOpenAbout = { navController.navigate(ReaderRoutes.ABOUT) },
+            onNavigateToSurah = { nextSurah ->
+                navController.navigate(ReaderRoutes.readerRoute(nextSurah, 1)) {
+                    popUpTo(ReaderRoutes.SURAH_LIST)
+                }
+            }
         )
     }
 
     composable(ReaderRoutes.ABOUT) {
-        AboutScreen(
-            onBack = { navController.popBackStack() }
-        )
+        AboutScreen(onBack = { navController.popBackStack() })
     }
 }

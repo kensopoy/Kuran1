@@ -58,7 +58,9 @@ object ReaderModule {
 
     @Provides @Singleton
     fun provideQuranDatabase(@ApplicationContext context: Context): QuranDatabase =
-        Room.databaseBuilder(context, QuranDatabase::class.java, "kisa_kisa_kuran.db").build()
+        Room.databaseBuilder(context, QuranDatabase::class.java, "kisa_kisa_kuran.db")
+            .fallbackToDestructiveMigration()
+            .build()
 
     @Provides
     fun provideQuranDao(database: QuranDatabase): QuranDao = database.quranDao()

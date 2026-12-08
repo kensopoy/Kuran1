@@ -20,6 +20,7 @@ class ReaderPreferences @Inject constructor(
         val FONT_SIZE_SP = floatPreferencesKey("reader_font_size_sp")
         val RECITER_ID = intPreferencesKey("reader_reciter_id")
         val WORD_HIGHLIGHT = booleanPreferencesKey("reader_word_highlight")
+        val SHOW_TRANSLATION = booleanPreferencesKey("reader_show_translation")
         val LAST_SURAH = intPreferencesKey("reader_last_surah")
         val LAST_AYAH = intPreferencesKey("reader_last_ayah")
     }
@@ -29,6 +30,7 @@ class ReaderPreferences @Inject constructor(
             fontSizeSp = (prefs[Keys.FONT_SIZE_SP] ?: 32f).coerceIn(24f, 48f),
             reciterId = prefs[Keys.RECITER_ID] ?: 7,
             wordHighlightEnabled = prefs[Keys.WORD_HIGHLIGHT] ?: true,
+            showTranslation = prefs[Keys.SHOW_TRANSLATION] ?: false,
             lastSurahNumber = prefs[Keys.LAST_SURAH] ?: 1,
             lastAyahNumber = prefs[Keys.LAST_AYAH] ?: 1
         )
@@ -44,6 +46,10 @@ class ReaderPreferences @Inject constructor(
 
     suspend fun setWordHighlightEnabled(enabled: Boolean) {
         dataStore.edit { it[Keys.WORD_HIGHLIGHT] = enabled }
+    }
+
+    suspend fun setShowTranslation(enabled: Boolean) {
+        dataStore.edit { it[Keys.SHOW_TRANSLATION] = enabled }
     }
 
     suspend fun saveLastPosition(surahNumber: Int, ayahNumber: Int) {

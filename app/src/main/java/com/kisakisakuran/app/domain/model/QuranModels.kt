@@ -15,7 +15,8 @@ data class QAyah(
     val number: Int,
     val words: List<QWord>,
     val startMs: Long = 0L,
-    val endMs: Long = 0L
+    val endMs: Long = 0L,
+    val translationText: String? = null
 )
 
 @Serializable
@@ -44,6 +45,7 @@ data class ReaderSettings(
     val fontSizeSp: Float = 32f,
     val reciterId: Int = 7,
     val wordHighlightEnabled: Boolean = true,
+    val showTranslation: Boolean = false,
     val lastSurahNumber: Int = 1,
     val lastAyahNumber: Int = 1
 )
