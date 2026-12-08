@@ -269,7 +269,7 @@ fun ReaderScreen(
                                 }
                             }
 
-                            AnimatedVisibility(
+                            androidx.compose.animation.AnimatedVisibility(
                                 visible = autoScrollPaused && activePair != null,
                                 enter = fadeIn(),
                                 exit = fadeOut(),
