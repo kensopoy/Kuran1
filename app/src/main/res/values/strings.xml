@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Haydi Namaza</string>
-    <string name="quran_reader_title">Kur'an Oku</string>
-    <string name="playback_channel_name">Kur'an Tilaveti</string>
-    <string name="playback_channel_description">Kur'an ses oynatma bildirimleri</string>
+    <string name="quran_reader_title">Kur’an Oku</string>
+    <string name="playback_channel_name">Kur’an Tilaveti</string>
+    <string name="playback_channel_description">Kur’an ses oynatma bildirimleri</string>
 </resources>
