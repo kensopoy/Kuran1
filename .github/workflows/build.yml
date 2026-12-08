@@ -38,7 +38,7 @@ jobs:
         run: |
           if [ ! -f app/src/main/res/font/amiri_quran.ttf ]; then
             mkdir -p app/src/main/res/font /tmp/amiri_dl
-            ZIP_URL=$(curl -fsSL https://api.github.com/repos/aliftype/amiri/releases/latest | python3 -c "import sys, json; assets=json.load(sys.stdin).get('assets', []); print(next(a['browser_download_url'] for a in assets if a['name'].endswith('.zip')))")
+            ZIP_URL=$(curl -fsSL -H "Authorization: Bearer ${{ secrets.GITHUB_TOKEN }}" https://api.github.com/repos/aliftype/amiri/releases/latest | python3 -c "import sys, json; assets=json.load(sys.stdin).get('assets', []); print(next(a['browser_download_url'] for a in assets if a['name'].endswith('.zip')))")
             curl -fsSL "$ZIP_URL" -o /tmp/amiri_dl/amiri.zip
             unzip -q /tmp/amiri_dl/amiri.zip -d /tmp/amiri_dl/out
             FONT_PATH=$(find /tmp/amiri_dl/out -iname "*AmiriQuran*.ttf" ! -iname "*Colored*" | head -n 1)
